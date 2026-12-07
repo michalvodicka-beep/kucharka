@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#d93a22">
+<meta name="robots" content="noindex">
+<title>Naše kuchařka</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d93a22'/%3E%3Ccircle cx='32' cy='34' r='18' fill='%23fff'/%3E%3Ccircle cx='32' cy='34' r='11' fill='none' stroke='%23f5b31b' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, warm and homely, a kitchen tool used with flour on the hands
+   IDEA a family cookbook: tomato-red cover band, tabbed sections, photo cards
+   PICTURE the recipe cards themselves, big food photos in a generous grid
+   COLOUR white ground, tomato red cover, saffron accent, basil for diet tags
+   TYPE Fraunces 800 display + Figtree text
+   LAYOUT red band with title, search and add; tab chips; card grid; phone: one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16110f);--ink:light-dark(#1f1714,#f5ede8);--mute:light-dark(#6d605a,#b5a69e);--red:light-dark(#d93a22,#c2361f);--redk:light-dark(#b02b16,#e2573f);--saf:#f5b31b;--basil:light-dark(#2f7d3b,#6cc27a);--card:light-dark(#ffffff,#211a17);--line:light-dark(#ece3de,#3a2f2a);--soft:light-dark(#fbf3ef,#2a201c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.cover{background:var(--red);color:#fff;padding:clamp(24px,4vw,44px) 0 0}
+.top{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(34px,6vw,52px);font-weight:800}
+.top p{margin:6px 0 0;opacity:.88}
+.acts{display:flex;gap:10px;flex-wrap:wrap;flex:1 1 380px;justify-content:flex-end}
+.search{flex:1 1 220px;max-width:360px;height:48px;border-radius:999px;border:0;padding:0 18px 0 44px;font-size:16px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23805a4f' stroke-width='2.2'%3E%3Ccircle cx='9' cy='9' r='6'/%3E%3Cpath d='m14 14 4 4'/%3E%3C/svg%3E") 16px 50% no-repeat;color:#1f1714}
+.btn{height:48px;padding:0 22px;border-radius:999px;border:0;font-weight:700;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.add{background:var(--saf);color:#2a1a05;box-shadow:0 3px 0 #b97f00}
+.add:active{transform:translateY(2px);box-shadow:0 1px 0 #b97f00}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:22px 0 0;scrollbar-width:none}
+.tab{flex:none;border:0;height:44px;padding:0 16px;border-radius:14px 14px 0 0;background:color-mix(in srgb,#fff 16%,transparent);color:#fff;font-weight:600}
+.tab[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.tab .n{opacity:.7;font-weight:500;margin-left:4px}
+.diet{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:18px 0 4px}
+.diet span{color:var(--mute);font-size:14px;margin-right:4px}
+.chip{border:1.5px solid var(--line);background:var(--card);height:40px;padding:0 14px;border-radius:999px;font-size:15px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--basil);border-color:var(--basil);color:#fff}
+.count{color:var(--mute);font-size:14px;margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:22px;padding:18px 0 64px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-align:left;padding:0;display:flex;flex-direction:column;transition:transform .2s}
+.card:hover{transform:translateY(-3px)}
+.ph{aspect-ratio:4/3;background:var(--soft);position:relative;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph svg{width:100%;height:100%;display:block}
+.badge{position:absolute;top:10px;left:10px;background:#fff;color:#1f1714;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px}
+.cb{padding:14px 16px 16px;display:grid;gap:8px}
+.cb h3{font-size:21px;font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.tg{background:var(--soft);padding:2px 9px;border-radius:999px;color:var(--mute);font-weight:600}
+.tg.d{color:var(--basil)}
+.tm{margin-left:auto;color:var(--mute);white-space:nowrap}
+.empty{grid-column:1/-1;text-align:center;padding:48px 16px;color:var(--mute)}
+.empty h3{color:var(--ink);font-size:26px;margin-bottom:8px}
+.note{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--mute);margin-top:16px}
+.note[hidden]{display:none}
+dialog{border:0;padding:0;border-radius:22px;width:min(760px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(30,15,10,.55)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:2}
+.dh h2{font-size:28px}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);font-size:22px;line-height:1}
+.db{padding:20px 22px 24px;display:grid;gap:18px}
+label.f{display:grid;gap:6px;font-weight:600;font-size:15px}
+label.f small{font-weight:400;color:var(--mute)}
+.in{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:16px;background:var(--bg)}
+textarea.in{min-height:150px;resize:vertical;line-height:1.5}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.drop{border:2px dashed var(--line);border-radius:16px;aspect-ratio:16/9;display:grid;place-items:center;text-align:center;color:var(--mute);position:relative;overflow:hidden;background:var(--soft);cursor:pointer}
+.drop.on{border-color:var(--red)}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.drop b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.drop .chg{position:absolute;right:10px;bottom:10px;background:#fff;color:#1f1714;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding:16px 22px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--card)}
+.pri{background:var(--red);color:#fff}
+.sec{background:var(--soft)}
+.dang{background:transparent;color:var(--redk);margin-right:auto;padding:0 10px}
+.err{color:var(--redk);font-weight:600;font-size:15px}
+.hero{aspect-ratio:16/9;background:var(--soft);overflow:hidden}
+.hero img,.hero svg{width:100%;height:100%;object-fit:cover;display:block}
+.dt{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:28px}
+.dt h3{font-size:22px;margin-bottom:10px}
+.ing{list-style:none;padding:0;margin:0;display:grid;gap:2px}
+.ing label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.ing input{width:20px;height:20px;margin-top:2px;accent-color:var(--basil);flex:none}
+.ing input:checked+span{text-decoration:line-through;color:var(--mute)}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:14px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:10px}
+.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+.facts{display:flex;flex-wrap:wrap;gap:8px}
+.ask{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-right:auto}
+@media(max-width:640px){.dt{grid-template-columns:1fr}.acts{justify-content:stretch}.search{max-width:none}.dh h2{font-size:23px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+</style>
+<style>
+.who{display:flex;align-items:center;gap:10px;font-size:14px;opacity:.95}
+.who button{background:transparent;border:1.5px solid rgba(255,255,255,.6);color:#fff;border-radius:999px;height:36px;padding:0 14px;font-weight:600}
+.gate{max-width:460px;margin:48px auto;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:32px 24px}
+.gate h2{font-size:30px;margin-bottom:10px}
+.gate p{color:var(--mute);margin:0 0 20px}
+.gbtn{background:#fff;color:#1f1714;border:1.5px solid var(--line);margin:0 auto}
+.gbtn svg{width:20px;height:20px}
+[hidden]{display:none!important}
+div.f{display:grid;gap:6px;font-weight:600;font-size:15px}
+div.f small{font-weight:400;color:var(--mute)}
+.tools{display:flex;justify-content:flex-end;gap:10px;padding:0 0 40px}
+.tools button{background:transparent;border:0;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px}
+</style>
+</head>
+<body>
+<header class="cover">
+  <div class="wrap">
+    <div class="top">
+      <div><h1>Naše kuchařka</h1><p id="sub">Recepty s fotkou, roztříděné podle chuti</p></div>
+      <div class="acts" id="acts" hidden>
+        <input id="q" class="search" type="search" placeholder="Hledat recept nebo surovinu" aria-label="Hledat">
+        <button id="addBtn" class="btn add" type="button">+ Přidat recept</button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Kategorie"></nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="gate" id="gate" hidden>
+    <h2 id="gTitle">Vítejte v kuchařce</h2>
+    <p id="gText">Pro zobrazení receptů se přihlaste svým účtem Google.</p>
+    <button class="btn gbtn" id="loginBtn" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.5 5.8c4.4-4 6.8-10 6.8-17.2z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Přihlásit se přes Google</button>
+  </section>
+  <div id="app" hidden>
+    <div class="diet" id="diet"></div>
+    <p class="note" id="status" hidden></p>
+    <section class="grid" id="grid" aria-live="polite"></section>
+    <div class="tools"><span class="who" style="color:var(--mute)" id="who"></span><button type="button" id="exportBtn">Zálohovat recepty</button><button type="button" id="logoutBtn">Odhlásit se</button></div>
+  </div>
+</main>
+
+<dialog id="edit" aria-labelledby="eTitle">
+  <form id="form" method="dialog">
+    <div class="dh"><h2 id="eTitle">Nový recept</h2><button type="button" class="x" data-close aria-label="Zavřít">×</button></div>
+    <div class="db">
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Nahrát fotku jídla"></div>
+      <input type="file" id="file" accept="image/*" hidden>
+      <label class="f">Název receptu<input class="in" id="fName" required maxlength="120" placeholder="Např. Babiččina svíčková"></label>
+      <div class="f"><span>Kategorie <small>vyberte jednu nebo víc</small></span><div class="pick" id="fCats"></div></div>
+      <div class="f"><span>Zaměření <small>nepovinné</small></span><div class="pick" id="fDiet"></div></div>
+      <div class="row">
+        <label class="f">Doba přípravy <small>v minutách</small><input class="in" id="fTime" type="number" min="0" max="2000" inputmode="numeric" placeholder="45"></label>
+        <label class="f">Porce<input class="in" id="fServ" type="number" min="1" max="100" inputmode="numeric" placeholder="4"></label>
+      </div>
+      <label class="f">Suroviny <small>každou na nový řádek</small><textarea class="in" id="fIng" placeholder="500 g hladké mouky&#10;2 vejce&#10;250 ml mléka"></textarea></label>
+      <label class="f">Postup <small>každý krok na nový řádek</small><textarea class="in" id="fSteps" placeholder="Mouku prosejeme do mísy.&#10;Přidáme vejce a mléko a vymícháme hladké těsto."></textarea></label>
+      <label class="f">Poznámka <small>nepovinné</small><input class="in" id="fNote" maxlength="400" placeholder="Např. odkud recept je, čím ho nahradit"></label>
+      <p class="err" id="fErr" hidden></p>
+    </div>
+    <div class="foot">
+      <button type="button" class="btn sec" data-close>Zrušit</button>
+      <button type="submit" class="btn pri" id="saveBtn">Uložit recept</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="view" aria-labelledby="vTitle">
+  <div class="dh"><h2 id="vTitle"></h2><button type="button" class="x" data-close aria-label="Zavřít">×</button></div>
+  <div class="hero" id="vHero"></div>
+  <div class="db">
+    <div class="facts" id="vFacts"></div>
+    <div class="dt">
+      <div><h3>Suroviny</h3><ul class="ing" id="vIng"></ul></div>
+      <div><h3>Postup</h3><ol class="steps" id="vSteps"></ol></div>
+    </div>
+    <p class="note" id="vNote" hidden></p>
+  </div>
+  <div class="foot" id="vFoot"></div>
+</dialog>
+
+<script type="module">
+/* ====== NASTAVENÍ: sem vložte konfiguraci z Firebase (viz NAVOD.md, krok 4) ====== */
+const firebaseConfig = {
+  apiKey: "AIzaSyC-pMjkdE2I7049Yh-bhNW6ZTWql1CwlQ4",
+  authDomain: "marketciny-recepty.firebaseapp.com",
+  projectId: "marketciny-recepty",
+  appId: "1:458035431833:web:5fc199be797e0e6af12b08"
+};
+/* ================================================================================ */
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, deleteDoc, getDoc, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const CATS=['Snídaně','Předkrmy','Polévky','Hlavní jídla','Přílohy','Saláty','Dezerty','Pečení','Nápoje'];
+const DIET=['Vegetariánské','Veganské','Bezlepkové','Bez laktózy','Rychlé','Pro děti'];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeImg=u=>typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(u)?u:'';
+const arr=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'):[];
+let recipes=[],cat='Vše',diets=new Set(),q='',editing=null,newImg=null,loaded=false,unsub=null,fs=null;
+const pickCats=new Set(),pickDiet=new Set();
+const PAL=[['#f6d6c8','#d93a22'],['#fde7b0','#e19a00'],['#d7ecd9','#2f7d3b'],['#e9dcf3','#7a4fa0'],['#d6e6f5','#2f6aa6']];
+
+if(firebaseConfig.apiKey.includes('VLOZTE')){
+  $('#gate').hidden=false;$('#gTitle').textContent='Ještě chybí nastavení';
+  $('#gText').textContent='Do souboru index.html je potřeba vložit konfiguraci z Firebase. Postup je v souboru NAVOD.md.';
+  $('#loginBtn').hidden=true;
+  throw new Error('Chybí firebaseConfig');
+}
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+
+function plate(r){
+  let h=0;for(const c of r.title||'')h=(h*31+c.charCodeAt(0))>>>0;
+  const [bg,fg]=PAL[h%PAL.length];const L=esc((r.title||'?').trim().charAt(0).toUpperCase());
+  return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="${bg}"/><ellipse cx="205" cy="168" rx="120" ry="34" fill="${fg}" opacity=".18"/><circle cx="200" cy="148" r="100" fill="#fff"/><circle cx="200" cy="148" r="74" fill="none" stroke="${fg}" stroke-opacity=".25" stroke-width="3"/><text x="200" y="172" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="76" fill="${fg}">${L}</text></svg>`;
+}
+const pic=(r,u)=>{u=safeImg(u??r.thumb);return u?`<img src="${u}" alt="" loading="lazy">`:plate(r)};
+function norm(d,id){const x=d||{};return{id,title:String(x.title||'Bez názvu'),cats:arr(x.cats),diet:arr(x.diet),time:Number(x.time)||0,serv:Number(x.serv)||0,ing:arr(x.ing),steps:arr(x.steps),note:String(x.note||''),thumb:x.thumb||null,hasImg:!!x.hasImg,created:Number(x.created)||0}}
+const fmtTime=m=>!m?'':m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
+const fold=s=>s.toLocaleLowerCase('cs').normalize('NFD').replace(/[̀-ͯ]/g,'');
+const porce=n=>n===1?'porce':n<5?'porce':'porcí';
+
+function renderTabs(){
+  if(!loaded){$('#tabs').innerHTML='';return}
+  const n=c=>c==='Vše'?recipes.length:recipes.filter(r=>r.cats.includes(c)).length;
+  const extra=[...new Set(recipes.flatMap(r=>r.cats))].filter(c=>!CATS.includes(c));
+  $('#tabs').innerHTML=['Vše',...CATS,...extra].filter(c=>c==='Vše'||n(c)||c===cat).map(c=>`<button class="tab" type="button" data-cat="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}<span class="n">${n(c)}</span></button>`).join('');
+  $('#diet').innerHTML='<span>Zaměření:</span>'+DIET.map(d=>`<button class="chip" type="button" data-diet="${esc(d)}" aria-pressed="${diets.has(d)}">${esc(d)}</button>`).join('')+`<span class="count" id="cnt"></span>`;
+}
+function list(){
+  const t=fold(q.trim());
+  return recipes.filter(r=>(cat==='Vše'||r.cats.includes(cat))&&[...diets].every(d=>r.diet.includes(d)||(d==='Rychlé'&&r.time&&r.time<=30))&&(!t||fold(r.title+' '+r.ing.join(' ')+' '+r.cats.join(' ')).includes(t))).sort((a,b)=>b.created-a.created);
+}
+function renderGrid(){
+  const L=list();const c=$('#cnt');if(c)c.textContent=L.length===1?'1 recept':L.length+(L.length>=2&&L.length<=4?' recepty':' receptů');
+  if(!loaded){$('#grid').innerHTML='<div class="empty"><h3>Načítám recepty…</h3></div>';return}
+  if(!recipes.length){$('#grid').innerHTML=`<div class="empty"><h3>Kuchařka je zatím prázdná</h3><p>Začněte prvním receptem tlačítkem „Přidat recept“ nahoře.</p></div>`;return}
+  if(!L.length){$('#grid').innerHTML=`<div class="empty"><h3>Nic takového tu není</h3><p>Zkuste jinou kategorii nebo zrušte některé zaměření.</p></div>`;return}
+  $('#grid').innerHTML=L.map(r=>`<button class="card" type="button" data-id="${esc(r.id)}"><div class="ph">${pic(r)}</div><div class="cb"><h3>${esc(r.title)}</h3><div class="meta">${r.cats.map(x=>`<span class="tg">${esc(x)}</span>`).join('')}${r.diet.map(x=>`<span class="tg d">${esc(x)}</span>`).join('')}<span class="tm">${esc(fmtTime(r.time))}</span></div></div></button>`).join('');
+}
+function render(){renderTabs();renderGrid()}
+function status(t){const s=$('#status');s.textContent=t||'';s.hidden=!t}
+
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){cat=b.dataset.cat;render()}});
+$('#diet').addEventListener('click',e=>{const b=e.target.closest('[data-diet]');if(!b)return;const d=b.dataset.diet;diets.has(d)?diets.delete(d):diets.add(d);render()});
+$('#q').addEventListener('input',e=>{q=e.target.value;renderGrid()});
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)openView(b.dataset.id)});
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+
+/* ---- přihlášení ---- */
+const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
+$('#loginBtn').addEventListener('click',async()=>{
+  try{await signInWithPopup(auth,provider)}
+  catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(e.code))signInWithRedirect(auth,provider);else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')gate('Přihlášení se nepovedlo','Zkuste to prosím znovu. ('+e.code+')',true)}
+});
+getRedirectResult(auth).catch(()=>{});
+$('#logoutBtn').addEventListener('click',()=>signOut(auth));
+function gate(t,p,btn){$('#gate').hidden=false;$('#app').hidden=true;$('#acts').hidden=true;$('#gTitle').textContent=t;$('#gText').textContent=p;$('#loginBtn').hidden=!btn;$('#tabs').innerHTML=''}
+
+onAuthStateChanged(auth,user=>{
+  if(unsub){unsub();unsub=null}
+  recipes=[];loaded=false;
+  if(!user){gate('Vítejte v kuchařce','Pro zobrazení receptů se přihlaste svým účtem Google.',true);return}
+  $('#gate').hidden=true;$('#app').hidden=false;$('#acts').hidden=false;
+  $('#who').textContent=user.email||'';
+  render();
+  const timer=setTimeout(()=>{if(!loaded)status('Recepty se zatím nedaří načíst. Zkontrolujte připojení.')},10000);
+  unsub=onSnapshot(collection(fs,'recipes'),s=>{
+    clearTimeout(timer);status('');
+    recipes=s.docs.map(d=>norm(d.data(),d.id));loaded=true;render();
+  },err=>{
+    clearTimeout(timer);
+    if(err.code==='permission-denied'){gate('Tento účet nemá přístup',`Účet ${user.email} není mezi povolenými. Přihlaste se jiným účtem, nebo ho přidejte do pravidel ve Firebase.`,false);$('#gate').append(Object.assign(document.createElement('button'),{className:'btn sec',type:'button',textContent:'Přihlásit se jiným účtem',onclick:()=>signOut(auth)}))}
+    else{loaded=true;status('Spojení s kuchařkou se přerušilo. Obnovte stránku.');render()}
+  });
+});
+
+/* ---- detail ---- */
+async function openView(id){
+  const r=recipes.find(x=>x.id===id);if(!r)return;
+  $('#vTitle').textContent=r.title;$('#vHero').innerHTML=pic(r);
+  $('#vFacts').innerHTML=[...r.cats.map(x=>`<span class="tg">${esc(x)}</span>`),...r.diet.map(x=>`<span class="tg d">${esc(x)}</span>`),r.time?`<span class="tg">⏱ ${esc(fmtTime(r.time))}</span>`:'',r.serv?`<span class="tg">${esc(r.serv)} ${porce(r.serv)}</span>`:''].join('');
+  $('#vIng').innerHTML=r.ing.length?r.ing.map(x=>`<li><label><input type="checkbox"><span>${esc(x)}</span></label></li>`).join(''):'<li style="color:var(--mute)">Bez seznamu surovin</li>';
+  $('#vSteps').innerHTML=r.steps.length?r.steps.map(x=>`<li><span>${esc(x)}</span></li>`).join(''):'<li style="color:var(--mute);display:block">Bez postupu</li>';
+  const n=$('#vNote');n.textContent=r.note;n.hidden=!r.note;
+  viewFoot(r);$('#view').showModal();
+  if(r.hasImg){try{const d=await getDoc(doc(fs,'images',id));const u=d.exists()&&safeImg(d.data().data);if(u&&$('#view').open&&$('#vTitle').textContent===r.title)$('#vHero').innerHTML=`<img src="${u}" alt="">`}catch{}}
+}
+function viewFoot(r,ask){
+  const f=$('#vFoot');
+  f.innerHTML=ask?`<div class="ask"><b>Opravdu smazat?</b></div><button type="button" class="btn sec" data-no>Ne</button><button type="button" class="btn pri" data-yes>Ano, smazat</button>`
+    :`<button type="button" class="btn dang" data-del>Smazat</button><button type="button" class="btn sec" data-c>Zavřít</button><button type="button" class="btn pri" data-ed>Upravit</button>`;
+  f.onclick=async e=>{
+    const t=e.target.closest('button');if(!t)return;
+    if('c' in t.dataset)$('#view').close();
+    if('del' in t.dataset)viewFoot(r,true);
+    if('no' in t.dataset)viewFoot(r);
+    if('ed' in t.dataset){$('#view').close();openEdit(r)}
+    if('yes' in t.dataset){
+      t.disabled=true;
+      try{const b=writeBatch(fs);b.delete(doc(fs,'recipes',r.id));b.delete(doc(fs,'images',r.id));await b.commit();$('#view').close()}
+      catch{t.disabled=false;status('Smazání se nepovedlo, zkuste to znovu.')}
+    }
+  };
+}
+
+/* ---- formulář ---- */
+function chips(el,opts,set){el.innerHTML=opts.map(o=>`<button type="button" class="chip" data-v="${esc(o)}" aria-pressed="${set.has(o)}">${esc(o)}</button>`).join('')}
+function bindPick(el,set){el.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;set.has(v)?set.delete(v):set.add(v);b.setAttribute('aria-pressed',set.has(v))})}
+bindPick($('#fCats'),pickCats);bindPick($('#fDiet'),pickDiet);
+function setDrop(u){$('#drop').innerHTML=u?`<img src="${u}" alt="Náhled fotky"><span class="chg">Změnit fotku</span>`:'<div><b>Přidat fotku jídla</b>Klepněte, nebo sem obrázek přetáhněte</div>'}
+function openEdit(r){
+  editing=r||null;newImg=null;
+  $('#eTitle').textContent=r?'Upravit recept':'Nový recept';
+  pickCats.clear();pickDiet.clear();(r?.cats||[]).forEach(c=>pickCats.add(c));(r?.diet||[]).forEach(c=>pickDiet.add(c));
+  chips($('#fCats'),[...new Set([...CATS,...pickCats])],pickCats);chips($('#fDiet'),DIET,pickDiet);
+  $('#fName').value=r?.title||'';$('#fTime').value=r?.time||'';$('#fServ').value=r?.serv||'';
+  $('#fIng').value=(r?.ing||[]).join('\n');$('#fSteps').value=(r?.steps||[]).join('\n');$('#fNote').value=r?.note||'';
+  showErr('');setDrop(r?safeImg(r.thumb):'');
+  $('#edit').showModal();
+}
+$('#addBtn').addEventListener('click',()=>openEdit());
+
+function loadImg(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const im=new Image();im.onload=()=>{URL.revokeObjectURL(url);res(im)};im.onerror=()=>{URL.revokeObjectURL(url);rej()};im.src=url})}
+function toData(im,max,qual){const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',qual)}
+function fit(im,steps,limit){for(const [m,qq] of steps){const d=toData(im,m,qq);if(d.length<limit)return d}return null}
+async function takeFile(file){
+  if(!file||!/^image\//.test(file.type)){showErr('Vyberte prosím obrázek (JPG, PNG…).');return}
+  try{
+    const im=await loadImg(file);
+    const full=fit(im,[[1600,.82],[1280,.78],[1024,.72],[800,.65]],900000);
+    const thumb=fit(im,[[560,.72],[440,.65],[340,.6]],80000);
+    if(!full||!thumb)throw 0;
+    newImg={full,thumb};setDrop(thumb);showErr('');
+  }catch{showErr('Tento obrázek se nepodařilo načíst. Zkuste jiný (fotky ve formátu HEIC z iPhonu někdy nejdou, pomůže snímek obrazovky).')}
+}
+const drop=$('#drop'),fileIn=$('#file');
+drop.addEventListener('click',()=>fileIn.click());
+drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fileIn.click()}});
+fileIn.addEventListener('change',()=>{takeFile(fileIn.files[0]);fileIn.value=''});
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('on')});
+drop.addEventListener('dragleave',()=>drop.classList.remove('on'));
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('on');takeFile(e.dataTransfer.files[0])});
+$('#edit').addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].find(x=>/^image\//.test(x.type));if(f){e.preventDefault();takeFile(f)}});
+function showErr(t){const e=$('#fErr');e.textContent=t||'';e.hidden=!t}
+const lines=s=>s.split('\n').map(x=>x.replace(/^\s*(\d+[.)]|[-•*])\s+/,'').trim()).filter(Boolean);
+
+$('#form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const title=$('#fName').value.trim();
+  if(!title){showErr('Doplňte prosím název receptu.');$('#fName').focus();return}
+  showErr('');const btn=$('#saveBtn');btn.disabled=true;btn.textContent='Ukládám…';
+  try{
+    const id=editing?.id||doc(collection(fs,'recipes')).id;
+    const body={title,cats:[...pickCats],diet:[...pickDiet],time:Math.max(0,parseInt($('#fTime').value)||0),serv:Math.max(0,parseInt($('#fServ').value)||0),ing:lines($('#fIng').value),steps:lines($('#fSteps').value),note:$('#fNote').value.trim(),thumb:newImg?newImg.thumb:(editing?.thumb||null),hasImg:newImg?true:!!editing?.hasImg,created:editing?.created||Date.now(),updated:Date.now(),by:auth.currentUser?.email||''};
+    const b=writeBatch(fs);
+    b.set(doc(fs,'recipes',id),body);
+    if(newImg)b.set(doc(fs,'images',id),{data:newImg.full});
+    const done=b.commit();
+    // s offline režimem se zápis potvrdí až po spojení; dialog zavřeme hned, data se dopíší sama
+    await Promise.race([done,new Promise(r=>setTimeout(r,4000))]);
+    $('#edit').close();
+    if(!editing){cat='Vše';diets.clear();q='';$('#q').value='';render()}
+    done.catch(err=>status(err.code==='permission-denied'?'Recept se neuložil: tento účet nemá právo zapisovat.':'Recept se nepodařilo uložit. Zkuste to znovu.'));
+  }catch(err){
+    showErr(err.code==='permission-denied'?'Tento účet nemá právo ukládat recepty.':'Uložení se nepovedlo. Zkontrolujte připojení a zkuste to znovu.');
+  }finally{btn.disabled=false;btn.textContent='Uložit recept'}
+});
+
+/* ---- záloha ---- */
+$('#exportBtn').addEventListener('click',async()=>{
+  const btn=$('#exportBtn');btn.textContent='Připravuji zálohu…';
+  try{
+    const imgs={};(await getDocs(collection(fs,'images'))).forEach(d=>imgs[d.id]=d.data().data);
+    const out=recipes.map(r=>({...r,image:imgs[r.id]||null}));
+    const blob=new Blob([JSON.stringify({exported:new Date().toLocaleString('cs-CZ'),recipes:out})],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    const d=new Date();a.download=`kucharka-zaloha-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  }catch{status('Zálohu se nepodařilo vytvořit.')}
+  btn.textContent='Zálohovat recepty';
+});
+</script>
+</body>
+</html>
