@@ -215,7 +215,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, deleteDoc, getDoc, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-const CATS=['Snídaně','Předkrmy','Polévky','Hlavní jídla','Saláty','Dezerty','Pečení','Vánoční cukroví','Nápoje'];
+const CATS=['Polévky','Hlavní jídla','Saláty','Slané pečivo','Buchty','Dorty','Vánoční cukroví','Nápoje'];
 const DIET=['Vegetariánské','Veganské','Bezlepkové','Bez laktózy','Rychlé','Pro děti'];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
