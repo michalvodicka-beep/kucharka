@@ -1,5 +1,5 @@
 // Naše kuchařka – offline podpora. Při změně souborů zvyšte číslo verze.
-const VERZE = 'kucharka-v1';
+const VERZE = 'kucharka-v2';
 const ZAKLAD = ['./', './index.html', './manifest.webmanifest', './icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
