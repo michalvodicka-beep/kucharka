@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#8a52cc">
 <meta name="robots" content="noindex">
-<title>Naše kuchařka</title>
+<title>Markétčina kuchařka</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238a52cc'/%3E%3Ccircle cx='32' cy='34' r='18' fill='%23fff'/%3E%3Ccircle cx='32' cy='34' r='11' fill='none' stroke='%23f5b31b' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -134,7 +134,7 @@ div.f small{font-weight:400;color:var(--mute)}
 <header class="cover">
   <div class="wrap">
     <div class="top">
-      <div><h1>Naše kuchařka</h1><p id="sub">Recepty s fotkou, roztříděné podle chuti</p></div>
+      <div><h1>Markétčina kuchařka</h1><p id="sub">Recepty s fotkou, roztříděné podle chuti</p></div>
       <div class="acts" id="acts" hidden>
         <input id="q" class="search" type="search" placeholder="Hledat recept nebo surovinu" aria-label="Hledat">
         <button id="addBtn" class="btn add" type="button">+ Přidat recept</button>
@@ -172,6 +172,7 @@ div.f small{font-weight:400;color:var(--mute)}
       <label class="f">Název receptu<input class="in" id="fName" required maxlength="120" placeholder="Např. Babiččina svíčková"></label>
       <div class="f"><span>Kategorie <small>vyberte jednu nebo víc</small></span><div class="pick" id="fCats"></div></div>
       <div class="f"><span>Zaměření <small>nepovinné</small></span><div class="pick" id="fDiet"></div></div>
+      <div class="f"><span>Stav</span><div class="pick"><button type="button" class="chip" id="fTried" aria-pressed="false">✓ Už jsem vyzkoušela</button></div></div>
       <div class="row">
         <label class="f">Doba přípravy <small>v minutách</small><input class="in" id="fTime" type="number" min="0" max="2000" inputmode="numeric" placeholder="45"></label>
         <label class="f">Porce<input class="in" id="fServ" type="number" min="1" max="100" inputmode="numeric" placeholder="4"></label>
@@ -217,12 +218,12 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRe
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, deleteDoc, getDoc, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const CATS=['Polévky','Hlavní jídla','Saláty','Slané pečivo','Buchty','Dorty','Vánoční cukroví','Nápoje'];
-const DIET=['Vegetariánské','Veganské','Bezlepkové','Bez laktózy','Rychlé','Pro děti'];
+const DIET=['Low carb'];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeImg=u=>typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(u)?u:'';
 const arr=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'):[];
-let recipes=[],cat='Vše',diets=new Set(),q='',editing=null,newImg=null,loaded=false,unsub=null,fs=null;
+let recipes=[],cat='Vše',diets=new Set(),triedF='',q='',editing=null,newImg=null,loaded=false,unsub=null,fs=null;
 const pickCats=new Set(),pickDiet=new Set();
 const PAL=[['#f6d6c8','#d93a22'],['#fde7b0','#e19a00'],['#d7ecd9','#2f7d3b'],['#e9dcf3','#7a4fa0'],['#d6e6f5','#2f6aa6']];
 
@@ -242,7 +243,7 @@ function plate(r){
   return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="${bg}"/><ellipse cx="205" cy="168" rx="120" ry="34" fill="${fg}" opacity=".18"/><circle cx="200" cy="148" r="100" fill="#fff"/><circle cx="200" cy="148" r="74" fill="none" stroke="${fg}" stroke-opacity=".25" stroke-width="3"/><text x="200" y="172" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="76" fill="${fg}">${L}</text></svg>`;
 }
 const pic=(r,u)=>{u=safeImg(u??r.thumb);return u?`<img src="${u}" alt="" loading="lazy">`:plate(r)};
-function norm(d,id){const x=d||{};return{id,title:String(x.title||'Bez názvu'),cats:arr(x.cats),diet:arr(x.diet),time:Number(x.time)||0,serv:Number(x.serv)||0,ing:arr(x.ing),steps:arr(x.steps),note:String(x.note||''),thumb:x.thumb||null,hasImg:!!x.hasImg,created:Number(x.created)||0}}
+function norm(d,id){const x=d||{};return{id,title:String(x.title||'Bez názvu'),cats:arr(x.cats),diet:arr(x.diet),time:Number(x.time)||0,serv:Number(x.serv)||0,ing:arr(x.ing),steps:arr(x.steps),tried:x.tried===true,note:String(x.note||''),thumb:x.thumb||null,hasImg:!!x.hasImg,created:Number(x.created)||0}}
 const fmtTime=m=>!m?'':m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
 const fold=s=>s.toLocaleLowerCase('cs').normalize('NFD').replace(/[̀-ͯ]/g,'');
 const porce=n=>n===1?'porce':n<5?'porce':'porcí';
@@ -252,24 +253,24 @@ function renderTabs(){
   const n=c=>c==='Vše'?recipes.length:recipes.filter(r=>r.cats.includes(c)).length;
   const extra=[...new Set(recipes.flatMap(r=>r.cats))].filter(c=>!CATS.includes(c));
   $('#tabs').innerHTML=['Vše',...CATS,...extra].filter(c=>c==='Vše'||n(c)||c===cat).map(c=>`<button class="tab" type="button" data-cat="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}<span class="n">${n(c)}</span></button>`).join('');
-  $('#diet').innerHTML='<span>Zaměření:</span>'+DIET.map(d=>`<button class="chip" type="button" data-diet="${esc(d)}" aria-pressed="${diets.has(d)}">${esc(d)}</button>`).join('')+`<span class="count" id="cnt"></span>`;
+  $('#diet').innerHTML='<span>Zaměření:</span>'+DIET.map(d=>`<button class="chip" type="button" data-diet="${esc(d)}" aria-pressed="${diets.has(d)}">${esc(d)}</button>`).join('')+'<span style="margin-left:12px">Stav:</span>'+[['yes','Vyzkoušené'],['no','Nevyzkoušené']].map(([v,l])=>`<button class="chip" type="button" data-tried="${v}" aria-pressed="${triedF===v}">${l}</button>`).join('')+`<span class="count" id="cnt"></span>`;
 }
 function list(){
   const t=fold(q.trim());
-  return recipes.filter(r=>(cat==='Vše'||r.cats.includes(cat))&&[...diets].every(d=>r.diet.includes(d)||(d==='Rychlé'&&r.time&&r.time<=30))&&(!t||fold(r.title+' '+r.ing.join(' ')+' '+r.cats.join(' ')).includes(t))).sort((a,b)=>b.created-a.created);
+  return recipes.filter(r=>(cat==='Vše'||r.cats.includes(cat))&&(!triedF||(triedF==='yes')===r.tried)&&[...diets].every(d=>r.diet.includes(d)||(d==='Rychlé'&&r.time&&r.time<=30))&&(!t||fold(r.title+' '+r.ing.join(' ')+' '+r.cats.join(' ')).includes(t))).sort((a,b)=>b.created-a.created);
 }
 function renderGrid(){
   const L=list();const c=$('#cnt');if(c)c.textContent=L.length===1?'1 recept':L.length+(L.length>=2&&L.length<=4?' recepty':' receptů');
   if(!loaded){$('#grid').innerHTML='<div class="empty"><h3>Načítám recepty…</h3></div>';return}
   if(!recipes.length){$('#grid').innerHTML=`<div class="empty"><h3>Kuchařka je zatím prázdná</h3><p>Začněte prvním receptem tlačítkem „Přidat recept“ nahoře.</p></div>`;return}
   if(!L.length){$('#grid').innerHTML=`<div class="empty"><h3>Nic takového tu není</h3><p>Zkuste jinou kategorii nebo zrušte některé zaměření.</p></div>`;return}
-  $('#grid').innerHTML=L.map(r=>`<button class="card" type="button" data-id="${esc(r.id)}"><div class="ph">${pic(r)}</div><div class="cb"><h3>${esc(r.title)}</h3><div class="meta">${r.cats.map(x=>`<span class="tg">${esc(x)}</span>`).join('')}${r.diet.map(x=>`<span class="tg d">${esc(x)}</span>`).join('')}<span class="tm">${esc(fmtTime(r.time))}</span></div></div></button>`).join('');
+  $('#grid').innerHTML=L.map(r=>`<button class="card" type="button" data-id="${esc(r.id)}"><div class="ph">${pic(r)}${r.tried?'<span class="badge">✓ Vyzkoušeno</span>':''}</div><div class="cb"><h3>${esc(r.title)}</h3><div class="meta">${r.cats.map(x=>`<span class="tg">${esc(x)}</span>`).join('')}${r.diet.map(x=>`<span class="tg d">${esc(x)}</span>`).join('')}<span class="tm">${esc(fmtTime(r.time))}</span></div></div></button>`).join('');
 }
 function render(){renderTabs();renderGrid()}
 function status(t){const s=$('#status');s.textContent=t||'';s.hidden=!t}
 
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){cat=b.dataset.cat;render()}});
-$('#diet').addEventListener('click',e=>{const b=e.target.closest('[data-diet]');if(!b)return;const d=b.dataset.diet;diets.has(d)?diets.delete(d):diets.add(d);render()});
+$('#diet').addEventListener('click',e=>{const t=e.target.closest('[data-tried]');if(t){triedF=triedF===t.dataset.tried?'':t.dataset.tried;render();return}const b=e.target.closest('[data-diet]');if(!b)return;const d=b.dataset.diet;diets.has(d)?diets.delete(d):diets.add(d);render()});
 $('#q').addEventListener('input',e=>{q=e.target.value;renderGrid()});
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)openView(b.dataset.id)});
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
@@ -307,21 +308,26 @@ onAuthStateChanged(auth,user=>{
 async function openView(id){
   const r=recipes.find(x=>x.id===id);if(!r)return;
   $('#vTitle').textContent=r.title;$('#vHero').innerHTML=pic(r);
-  $('#vFacts').innerHTML=[...r.cats.map(x=>`<span class="tg">${esc(x)}</span>`),...r.diet.map(x=>`<span class="tg d">${esc(x)}</span>`),r.time?`<span class="tg">⏱ ${esc(fmtTime(r.time))}</span>`:'',r.serv?`<span class="tg">${esc(r.serv)} ${porce(r.serv)}</span>`:''].join('');
+  $('#vFacts').innerHTML=[r.tried?'<span class="tg d">✓ Vyzkoušeno</span>':'<span class="tg">Zatím nevyzkoušeno</span>',...r.cats.map(x=>`<span class="tg">${esc(x)}</span>`),...r.diet.map(x=>`<span class="tg d">${esc(x)}</span>`),r.time?`<span class="tg">⏱ ${esc(fmtTime(r.time))}</span>`:'',r.serv?`<span class="tg">${esc(r.serv)} ${porce(r.serv)}</span>`:''].join('');
   $('#vIng').innerHTML=r.ing.length?r.ing.map(x=>`<li><label><input type="checkbox"><span>${esc(x)}</span></label></li>`).join(''):'<li style="color:var(--mute)">Bez seznamu surovin</li>';
   $('#vSteps').innerHTML=r.steps.length?r.steps.map(x=>`<li><span>${esc(x)}</span></li>`).join(''):'<li style="color:var(--mute);display:block">Bez postupu</li>';
   const n=$('#vNote');n.textContent=r.note;n.hidden=!r.note;
-  viewFoot(r);$('#view').showModal();
+  viewFoot(r);if(!$('#view').open)$('#view').showModal();
   if(r.hasImg){try{const d=await getDoc(doc(fs,'images',id));const u=d.exists()&&safeImg(d.data().data);if(u&&$('#view').open&&$('#vTitle').textContent===r.title)$('#vHero').innerHTML=`<img src="${u}" alt="">`}catch{}}
 }
 function viewFoot(r,ask){
   const f=$('#vFoot');
   f.innerHTML=ask?`<div class="ask"><b>Opravdu smazat?</b></div><button type="button" class="btn sec" data-no>Ne</button><button type="button" class="btn pri" data-yes>Ano, smazat</button>`
-    :`<button type="button" class="btn dang" data-del>Smazat</button><button type="button" class="btn sec" data-c>Zavřít</button><button type="button" class="btn pri" data-ed>Upravit</button>`;
+    :`<button type="button" class="btn dang" data-del>Smazat</button><button type="button" class="btn sec" data-tr>${r.tried?'Zrušit „vyzkoušeno“':'✓ Vyzkoušeno'}</button><button type="button" class="btn sec" data-c>Zavřít</button><button type="button" class="btn pri" data-ed>Upravit</button>`;
   f.onclick=async e=>{
     const t=e.target.closest('button');if(!t)return;
     if('c' in t.dataset)$('#view').close();
     if('del' in t.dataset)viewFoot(r,true);
+    if('tr' in t.dataset){
+      t.disabled=true;const nv=!r.tried;
+      setDoc(doc(fs,'recipes',r.id),{tried:nv,updated:Date.now()},{merge:true}).catch(()=>status('Změnu se nepodařilo uložit.'));
+      r.tried=nv;openView(r.id);
+    }
     if('no' in t.dataset)viewFoot(r);
     if('ed' in t.dataset){$('#view').close();openEdit(r)}
     if('yes' in t.dataset){
@@ -336,12 +342,13 @@ function viewFoot(r,ask){
 function chips(el,opts,set){el.innerHTML=opts.map(o=>`<button type="button" class="chip" data-v="${esc(o)}" aria-pressed="${set.has(o)}">${esc(o)}</button>`).join('')}
 function bindPick(el,set){el.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;set.has(v)?set.delete(v):set.add(v);b.setAttribute('aria-pressed',set.has(v))})}
 bindPick($('#fCats'),pickCats);bindPick($('#fDiet'),pickDiet);
+$('#fTried').addEventListener('click',e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
 function setDrop(u){$('#drop').innerHTML=u?`<img src="${u}" alt="Náhled fotky"><span class="chg">Změnit fotku</span>`:'<div><b>Přidat fotku jídla</b>Klepněte, nebo sem obrázek přetáhněte</div>'}
 function openEdit(r){
   editing=r||null;newImg=null;
   $('#eTitle').textContent=r?'Upravit recept':'Nový recept';
   pickCats.clear();pickDiet.clear();(r?.cats||[]).forEach(c=>pickCats.add(c));(r?.diet||[]).forEach(c=>pickDiet.add(c));
-  chips($('#fCats'),[...new Set([...CATS,...pickCats])],pickCats);chips($('#fDiet'),DIET,pickDiet);
+  chips($('#fCats'),[...new Set([...CATS,...pickCats])],pickCats);chips($('#fDiet'),[...new Set([...DIET,...pickDiet])],pickDiet);$('#fTried').setAttribute('aria-pressed',r?.tried?'true':'false');
   $('#fName').value=r?.title||'';$('#fTime').value=r?.time||'';$('#fServ').value=r?.serv||'';
   $('#fIng').value=(r?.ing||[]).join('\n');$('#fSteps').value=(r?.steps||[]).join('\n');$('#fNote').value=r?.note||'';
   showErr('');setDrop(r?safeImg(r.thumb):'');
@@ -380,7 +387,7 @@ $('#form').addEventListener('submit',async e=>{
   showErr('');const btn=$('#saveBtn');btn.disabled=true;btn.textContent='Ukládám…';
   try{
     const id=editing?.id||doc(collection(fs,'recipes')).id;
-    const body={title,cats:[...pickCats],diet:[...pickDiet],time:Math.max(0,parseInt($('#fTime').value)||0),serv:Math.max(0,parseInt($('#fServ').value)||0),ing:lines($('#fIng').value),steps:lines($('#fSteps').value),note:$('#fNote').value.trim(),thumb:newImg?newImg.thumb:(editing?.thumb||null),hasImg:newImg?true:!!editing?.hasImg,created:editing?.created||Date.now(),updated:Date.now(),by:auth.currentUser?.email||''};
+    const body={title,cats:[...pickCats],diet:[...pickDiet],tried:$('#fTried').getAttribute('aria-pressed')==='true',time:Math.max(0,parseInt($('#fTime').value)||0),serv:Math.max(0,parseInt($('#fServ').value)||0),ing:lines($('#fIng').value),steps:lines($('#fSteps').value),note:$('#fNote').value.trim(),thumb:newImg?newImg.thumb:(editing?.thumb||null),hasImg:newImg?true:!!editing?.hasImg,created:editing?.created||Date.now(),updated:Date.now(),by:auth.currentUser?.email||''};
     const b=writeBatch(fs);
     b.set(doc(fs,'recipes',id),body);
     if(newImg)b.set(doc(fs,'images',id),{data:newImg.full});
@@ -388,7 +395,7 @@ $('#form').addEventListener('submit',async e=>{
     // s offline režimem se zápis potvrdí až po spojení; dialog zavřeme hned, data se dopíší sama
     await Promise.race([done,new Promise(r=>setTimeout(r,4000))]);
     $('#edit').close();
-    if(!editing){cat='Vše';diets.clear();q='';$('#q').value='';render()}
+    if(!editing){cat='Vše';diets.clear();triedF='';q='';$('#q').value='';render()}
     done.catch(err=>status(err.code==='permission-denied'?'Recept se neuložil: tento účet nemá právo zapisovat.':'Recept se nepodařilo uložit. Zkuste to znovu.'));
   }catch(err){
     showErr(err.code==='permission-denied'?'Tento účet nemá právo ukládat recepty.':'Uložení se nepovedlo. Zkontrolujte připojení a zkuste to znovu.');
